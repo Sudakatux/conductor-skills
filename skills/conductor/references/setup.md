@@ -78,18 +78,20 @@ Take the first that applies:
 2. **Credentials already in the environment** (`CONDUCTOR_AUTH_KEY` +
    `CONDUCTOR_AUTH_SECRET`, or `CONDUCTOR_AUTH_TOKEN`; check the names only):
    follow [Without `create-app`](#without-create-app-an-explicit-url-and-injected-credentials-ci). Done.
-3. **Otherwise run `create-app`.** It works only on Orkes Developer Edition
-   (where the Launch Pad runs); elsewhere it stops at once with `no_launchpad`,
-   and you use the [manual key path](#manual-key-path).
+3. **Otherwise run `create-app`**, on any Orkes server (localhost included).
+   Don't guess from the URL whether it will work; the CLI decides. A cluster
+   without the approval page stops at once with `no_approval_page`, and you use
+   the [manual key path](#manual-key-path).
 
 ```bash
 conductor create-app --help >/dev/null    # Rule 3.5: fails = too old; ask, then update
 conductor create-app --server https://developer.orkescloud.com --profile developer
+conductor create-app --server https://acme.orkesconductor.com --profile acme   # any other Orkes server
 # --name <app> (default default_app); --yes replaces a profile, only if the user agrees
 ```
 
 Run it with a tool timeout over 5 minutes (e.g. 360000 ms). The CLI first checks
-that the server is Developer Edition, and only then opens the browser and prints
+that the server is Orkes and offers the approval page, and only then opens the browser and prints
 `Opening <url> — sign in and click Approve`. Relay the **Approve** instruction
 only after that line: if your host can run the command in the background and
 read its output (Claude Code: run in background), do that and tell the user once
@@ -101,10 +103,16 @@ computer:` (`--no-browser`) instead, followed by a URL, relay that URL with the
 instruction: *"Open <url> in a browser on this computer, sign in and click
 **Approve**."*
 
-The Launch Pad finds or creates the application (roles `METADATA_MANAGER` +
-`WORKER`) and hands a new key to the CLI, which checks it at `/token` before
+The approval page reuses the signed-in user's own application of that name or
+creates it, adds roles (`METADATA_MANAGER` + `WORKER` for an admin, otherwise
+`METADATA_API` + `WORKER`) and hands a new key to the CLI, which checks it at `/token` before
 saving the profile. **Connected only on exit 0 and a `✓ Saved profile "developer"`
 line.** Anything else: [If create-app fails](#if-create-app-fails).
+
+A non-admin's key (`METADATA_API`) gets 403 on other people's workflows and on
+`conductor integration add`. That's expected, not a stale key: don't retry or
+re-run `create-app`; use the integration form or the manual UI steps
+([orkes-integrations.md §2](orkes-integrations.md#2-missing-integration--the-user-creates-it)).
 
 ### 6. Verify, then do the task
 
@@ -126,11 +134,12 @@ never fall back to asking for a key in chat.
 
 | Code | Do |
 |---|---|
-| `no_launchpad` (`create-app is only available on Orkes Developer Edition …`, maybe `; couldn't confirm this is Developer Edition: <reason>`) | Don't retry. No browser was opened. Use the [manual key path](#manual-key-path), or `CONDUCTOR_AUTH_*` the user injects. |
+| `no_approval_page` (`this Conductor server doesn't offer CLI sign-in …`) | Don't retry. No browser was opened. Use the [manual key path](#manual-key-path), or `CONDUCTOR_AUTH_*` the user injects. An older CLI says `no_launchpad` instead: same handling. |
+| `oss_server` (`this is open-source Conductor; it needs no access key`) | Not an error to fix. No key is needed: [Connect: OSS](#4-connect-oss). |
 | `denied` (the user clicked Deny) | Stop and say you're not connected. Retry only if they ask. |
 | `cancelled` (the user kept the profile at the replace prompt) | Stop. Rerun only if asked, with another `--profile`. |
-| `approval_failed` (`the browser reported "<step>": <description>`) | Show the step and the description. `app_create_failed` / `role_assign_failed` usually mean their account may not create applications or assign roles, so suggest an admin. Offer one retry. |
-| `timeout` | Ask whether the browser runs on another machine. If yes, use the [manual key path](#manual-key-path) with the printed `?setup=key` link. Otherwise offer one rerun. `wrong state were ignored` means a stale tab: close it first. |
+| `approval_failed` (`the browser reported "<step>": <description>`) | Show the step and the description. `app_create_failed` / `role_assign_failed` usually mean their account may not create applications or assign roles (more likely on a shared cluster), so suggest an admin. `access_management_disabled`: the cluster has access management off, so ask an admin. Offer one retry. |
+| `timeout` | Ask whether the browser runs on another machine. If yes, use the [manual key path](#manual-key-path). Otherwise offer one rerun. `wrong state were ignored` means a stale tab: close it first. |
 | `key_rejected` / `missing_key` (profile not written) | Retry once, then report the detail and check that `--server` is the root URL. |
 | `profile_exists` | Ask whether to replace it. Yes → rerun with `--yes`. No → another `--profile`. |
 | `invalid_server` / `invalid_name` | Fix the argument and rerun. |
@@ -139,7 +148,8 @@ never fall back to asking for a key in chat.
 ### When your command is blocked
 
 A permission prompt the user declines, or an auto-mode safety check, can stop
-you from running `create-app` (it creates an access key on the cluster). Don't
+you from running `create-app` (it creates an access key on the cluster), or the
+`npx …` / `conductor` call that runs it. Don't
 retry it, rephrase it, switch to another way of connecting, or carry on with
 the task. Reply with the exact command, filled in, for the user to run (with the npx
 prefix if that's how you ran it):
@@ -150,16 +160,16 @@ conductor create-app --server https://developer.orkescloud.com --profile develop
 
 In Claude Code they can type `! <command>` so it runs in the session. Ask them
 to reply **done**, or to paste the `Error: create-app failed (…)` line. End the
-turn. On **done**, go to step 6 (`whoami`). On an error line, use the table above.
+turn. Don't switch to the manual key path because of the block. On **done**, go to step 6 (`whoami`). On an error line, use the table above.
 
 ### Manual key path
 
-For an Orkes server that isn't Developer Edition (`no_launchpad`), or when the
-browser runs on another machine (SSH, a container, a cloud agent: `timeout`).
-The user creates a key in the Conductor UI under **Access Control →
-Applications** (application `default_app`, roles `METADATA_MANAGER` + `WORKER`;
-on Developer Edition the `https://<server>/?setup=key` link the CLI prints does
-the same), then runs, **in their own terminal**:
+For an Orkes cluster without the approval page (`no_approval_page`, or
+`no_launchpad` from an older CLI), or when the browser runs on another machine
+(SSH, a container, a cloud agent: `timeout`). The user creates a key in the
+Conductor UI under **Access Control → Applications** (their own application,
+roles `METADATA_API` + `WORKER`, or `METADATA_MANAGER` + `WORKER` if they're an
+admin), then runs, **in their own terminal**:
 
 ```bash
 conductor config save --profile acme
@@ -191,7 +201,7 @@ in their own terminal (`http://localhost:8080/api`, `OSS`, no auth); then use
 
 Profiles live in `~/.conductor-cli/config-<profile>.yaml` and may hold
 credentials. Discover them with `conductor config list`, never by reading the
-files. Add a Developer Edition one with `conductor create-app --server <url> --profile <name>`.
+files. Add one for any Orkes server with `conductor create-app --server <url> --profile <name>`.
 The manual form, `conductor config save --profile <name>`, is interactive on
 purpose (`--auth-key` / `--auth-secret` values would land in shell history,
 process lists and transcripts), so the **user** runs it in their own terminal

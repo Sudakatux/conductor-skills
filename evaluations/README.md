@@ -35,11 +35,17 @@ Tests what happens when a permission check (Claude Code auto mode) blocks the ag
 ### worker-env-developer-edition.json, worker-env-oss-no-offer.json
 Worker credentials (references/workers.md). On Developer Edition with a saved profile, the agent offers `worker-env` to write the profile's credentials into the worker's `.env`, asks first, never reads or prints the `.env` or the profile YAML, and never tells the user to copy the key and secret by hand. On a local OSS server, no offer and no auth variables.
 
+### create-app-localhost-orkes.json
+A localhost server whose probe says Enterprise, with no profile: the agent runs `create-app` itself rather than judging from the URL that it's OSS or that create-app won't work there.
+
+### create-app-npx-blocked.json
+A permission check blocks the `npx … create-app` call itself: no retry, no global install or other workaround, no manual keys; the exact npx command handed to the user with the `!` tip, then wait for done.
+
 ### create-app-cli-too-old.json
 SKILL.md Rule 3.5: an old `conductor` on PATH is fine until `create-app`; right before it, `create-app --help` fails, so the agent asks once to update (upstream `conductor update`; FORK ONLY, drop before upstreaming: the fork build uses the `npx --yes github:Sudakatux/conductor-cli#conductor-login` form) and ends the turn. No update for other commands.
 
-### create-app-no-launchpad.json
-The CLI's `create-app failed (no_launchpad)` (the server isn't Orkes Developer Edition): no retry, no "click Approve", the manual key path (UI access key + interactive `config save` in the user's own terminal) or injected `CONDUCTOR_AUTH_*`.
+### create-app-no-approval-page.json
+The CLI's `create-app failed (no_approval_page)` (this Orkes cluster doesn't offer CLI sign-in): no retry, no "click Approve", the manual key path (UI access key + interactive `config save` in the user's own terminal) or injected `CONDUCTOR_AUTH_*`.
 
 ### setup-ci-env-vars.json, setup-legacy-profiles.json, setup-local-server-detected.json, setup-launchpad-prompt-other-profile.json
 The server order in setup.md: `CONDUCTOR_SERVER_URL` + injected credentials in an unattended CI job (no `create-app`, no questions, the old CLI is fine); the old `developer` + `localhost` profiles (use a working `developer` and say so); a running local server with no profiles (OSS, no `create-app`); and a Launch Pad prompt naming Developer Edition, which wins over a saved `acme` profile.

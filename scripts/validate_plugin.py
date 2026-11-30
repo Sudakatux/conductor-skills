@@ -317,7 +317,6 @@ def check_remote_setup_contract() -> None:
         contents = setup.read_text()
         for required in (
             "create-app --server",
-            "?setup=key",
             "conductor config save --profile",
             "Never fall back to `developer` silently",
             "create-app failed (",
@@ -325,7 +324,8 @@ def check_remote_setup_contract() -> None:
             "## Connect to a server",
             "### 3. Find the flavor, before connecting",
             "create-app --help",
-            "no_launchpad",
+            "no_approval_page",
+            "oss_server",
             "Manual key path",
         ):
             if required not in contents:

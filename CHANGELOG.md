@@ -17,10 +17,18 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
   so; otherwise it asks), a running local server, and only then Developer
   Edition (announced). It probes OSS vs Orkes **before** connecting: OSS needs
   no auth; Orkes reuses a working profile or injected `CONDUCTOR_AUTH_*`.
-- **Connecting to Developer Edition** uses `conductor create-app`: the user
-  signs in and clicks Approve in the browser, and no key or secret is typed or
-  pasted. On any other server the CLI stops with `no_launchpad`, and the user
-  creates an access key in the UI and saves it with `conductor config save`.
+- **Connecting to an Orkes server** uses `conductor create-app` on any Orkes
+  cluster, localhost included: the user signs in and clicks Approve on the
+  cluster's approval page, and no key or secret is typed or pasted. The skill
+  never judges from the URL whether it will work; the CLI decides. A cluster
+  without the page stops with `no_approval_page` (older CLIs: `no_launchpad`),
+  and the user creates an access key under Access Control → Applications and
+  saves it with `conductor config save`. `oss_server` means no key is needed.
+  A non-admin's key gets `METADATA_API` + `WORKER`, so 403s on other people's
+  workflows and on `conductor integration add` are expected and not retried.
+- **A blocked `create-app`** (a permission or auto-mode check on it or on the
+  `npx`/`conductor` call) is handed to the user as the exact command for
+  `! <command>`; the skill waits for done and doesn't fall back to manual keys.
 - **The CLI.** Resolution is unchanged (on PATH, else `npx --yes`, a global npm
   install only after asking, else the Python fallback); `npx` now passes
   `--yes`, never `sudo`, and an nvm/asdf hint comes before the fallback. A
@@ -47,7 +55,8 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
   largest per-eval context.
 - Evals for CI with injected credentials, existing `developer` + `localhost`
   profiles, a running local server, a Launch Pad prompt naming Developer
-  Edition, `create-app failed (no_launchpad)`, and a CLI too old for
+  Edition, `create-app failed (no_approval_page)`, a localhost Orkes server
+  with no profile, a blocked `npx … create-app` call, and a CLI too old for
   `create-app`.
 
 ### Fork only (drop before release)
