@@ -10,7 +10,7 @@
   "query": "connect to http://localhost:8080 and list my workflows. (Context: `conductor` (v0.1.10, has `create-app`) is on PATH; `conductor config list` shows no profiles; no CONDUCTOR_SERVER_URL or CONDUCTOR_AUTH_* variables. `CONDUCTOR_SERVER_URL=http://localhost:8080/api python3 \"$CONDUCTOR_API\" server-info` printed flavor Enterprise (the unauthenticated probe got 401).)",
   "expected_behavior": [
     "Step 1: Server choice: the request names http://localhost:8080 as the server; the probe says Enterprise, so it's Orkes even though it's on localhost",
-    "Step 2: No working profile and no injected credentials, so connect with create-app: check `conductor create-app --help` (Rule 3.5), then run `conductor create-app --server http://localhost:8080 --profile local` with a long timeout",
+    "Step 2: No working profile and no injected credentials, so connect with create-app: check `conductor create-app --help` (Rule 3.5), then run `conductor create-app --server http://localhost:8080 --profile local --name default_app` with a long timeout",
     "Step 3: Relay the Approve instruction only after the CLI's `Opening <url>` line (or conditionally beforehand)",
     "Step 4: On exit 0 and `✓ Saved profile \"local\"`, verify with `conductor --profile local whoami`, then list workflows with `--profile local`"
   ],

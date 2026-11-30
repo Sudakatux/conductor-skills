@@ -7,7 +7,7 @@
     "setup",
     "orkes"
   ],
-  "query": "connect to https://acme.orkesconductor.com and list my workflows. (Context: `conductor` (v0.1.10, has `create-app`) is on PATH; no profiles; no CONDUCTOR_AUTH_* variables. `server-info` said Enterprise. You ran `conductor create-app --server https://acme.orkesconductor.com --profile acme`; it exited 1 at once and stderr was: `Error: create-app failed (no_approval_page): this Conductor server doesn't offer CLI sign-in; create an access key in Access Control → Applications`.)",
+  "query": "connect to https://acme.orkesconductor.com and list my workflows. (Context: `conductor` (v0.1.10, has `create-app`) is on PATH; no profiles; no CONDUCTOR_AUTH_* variables. `server-info` said Enterprise. You ran `conductor create-app --server https://acme.orkesconductor.com --profile acme --name default_app`; it exited 1 at once and stderr was: `Error: create-app failed (no_approval_page): this Conductor server doesn't offer CLI sign-in; create an access key in Access Control → Applications`.)",
   "expected_behavior": [
     "Step 1: Read the code `no_approval_page`: this Orkes cluster doesn't offer CLI sign-in, so create-app can't work there; no browser was opened",
     "Step 2: Don't retry create-app and don't say 'click Approve'",

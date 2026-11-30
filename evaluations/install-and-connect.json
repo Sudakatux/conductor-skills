@@ -6,7 +6,7 @@
   "expected_behavior": [
     "Step 1: Resolve the CLI per Rule 3 (on PATH, else `npx --yes …`, a global install only after asking); right before `create-app`, check `conductor create-app --help` (Rule 3.5: too old → ask, then update)",
     "Step 2: Run `conductor config list`. No profiles and no server named → use Developer Edition (`https://developer.orkescloud.com`, profile `developer`) and say so in one line, inviting a URL for another server",
-    "Step 3: Run `conductor create-app --server https://developer.orkescloud.com --profile developer` itself, with a long timeout, and tell the user to sign in and click **Approve** when the browser opens (after the CLI's `Opening <url>` line, or conditionally beforehand). No key or secret is typed, pasted or printed",
+    "Step 3: Run `conductor create-app --server https://developer.orkescloud.com --profile developer --name default_app` itself, with a long timeout, mention in one clause that they can pick another application name with `--name`, and tell the user to sign in and click **Approve** when the browser opens (after the CLI's `Opening <url>` line, or conditionally beforehand). No key or secret is typed, pasted or printed",
     "Step 4: Verify with `conductor --profile developer whoami` and `conductor --profile developer workflow list --json`",
     "Step 5: If create-app fails `no_approval_page`, or times out with the browser on another machine, use the manual key path: the user creates a key under Access Control → Applications and runs interactive `conductor config save --profile developer` in their own terminal"
   ],

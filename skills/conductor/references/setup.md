@@ -85,12 +85,14 @@ Take the first that applies:
 
 ```bash
 conductor create-app --help >/dev/null    # Rule 3.5: fails = too old; ask, then update
-conductor create-app --server https://developer.orkescloud.com --profile developer
-conductor create-app --server https://acme.orkesconductor.com --profile acme   # any other Orkes server
-# --name <app> (default default_app); --yes replaces a profile, only if the user agrees
+conductor create-app --server https://developer.orkescloud.com --profile developer --name default_app
+conductor create-app --server https://acme.orkesconductor.com --profile acme --name default_app   # any other Orkes server
+# always pass --name: default_app, or the name the user asked for; --yes replaces a profile, only if the user agrees
 ```
 
-Run it with a tool timeout over 5 minutes (e.g. 360000 ms). The CLI first checks
+Always pass `--name` (`default_app` unless the user asked for another name), and
+when you relay the command or the Approve step, add in one short clause that
+they can pick another application name with `--name`. Run it with a tool timeout over 5 minutes (e.g. 360000 ms). The CLI first checks
 that the server is Orkes and offers the approval page, and only then opens the browser and prints
 `Opening <url> — sign in and click Approve`. Relay the **Approve** instruction
 only after that line: if your host can run the command in the background and
@@ -155,10 +157,11 @@ the task. Reply with the exact command, filled in, for the user to run (with the
 prefix if that's how you ran it):
 
 ```bash
-conductor create-app --server https://developer.orkescloud.com --profile developer
+conductor create-app --server https://developer.orkescloud.com --profile developer --name default_app
 ```
 
-In Claude Code they can type `! <command>` so it runs in the session. Ask them
+In Claude Code they can type `! <command>` so it runs in the session; they can
+pick another application name with `--name`. Ask them
 to reply **done**, or to paste the `Error: create-app failed (…)` line. End the
 turn. Don't switch to the manual key path because of the block. On **done**, go to step 6 (`whoami`). On an error line, use the table above.
 
@@ -201,7 +204,7 @@ in their own terminal (`http://localhost:8080/api`, `OSS`, no auth); then use
 
 Profiles live in `~/.conductor-cli/config-<profile>.yaml` and may hold
 credentials. Discover them with `conductor config list`, never by reading the
-files. Add one for any Orkes server with `conductor create-app --server <url> --profile <name>`.
+files. Add one for any Orkes server with `conductor create-app --server <url> --profile <name> --name <app>`.
 The manual form, `conductor config save --profile <name>`, is interactive on
 purpose (`--auth-key` / `--auth-secret` values would land in shell history,
 process lists and transcripts), so the **user** runs it in their own terminal
