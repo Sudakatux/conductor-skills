@@ -130,8 +130,8 @@ See [orkes.md](orkes.md) for `secret` and `webhook` commands. AI provider integr
 
 | Verb | CLI |
 |------|-----|
-| Create an integration (the **user** runs it: [orkes-integrations.md §2](orkes-integrations.md#2-missing-integration--the-user-creates-it)) | `conductor integration add --type anthropic [--name {name}] [--model {id}] [--set field=value] [--share-with {email}]` |
-| List integrations this profile can see | `conductor integration list [--category AI_MODEL] [--json]` |
+| Create an integration (the **user** runs it: [orkes-integrations.md §2](orkes-integrations.md#2-missing-integration--the-user-creates-it)) | `conductor integration create -i --type anthropic [--name {name}] [--model {id}] [--set field=value]` |
+| List integrations this profile can see | `conductor integration list [--type {type}] [--json\|--csv]` |
 | Models registered / offered by the key | `conductor integration models {name}` · `conductor integration models {name} --available` |
 | Add models to an integration | `conductor integration add-model {name} --model {id}` |
 | Wait until usable, access grants | bundled script: `integration-wait`, `grant-access` |

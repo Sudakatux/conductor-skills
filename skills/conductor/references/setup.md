@@ -11,10 +11,10 @@ its flavor, then connect the way that flavor needs.
 ```bash
 conductor --version                                  # on PATH? any version will do here
 npx --yes @conductor-oss/conductor-cli --version     # otherwise, one-off (no install)
-# FORK ONLY (drop before upstreaming): npx --yes github:Sudakatux/conductor-cli#conductor-login --version
+# FORK ONLY (drop before upstreaming): npx --yes github:Sudakatux/conductor-cli#create-app-fork-release --version
 ```
 
-Any `conductor` works until you need `create-app` or `integration add`; check
+Any `conductor` works until you need `create-app` or `integration create -i`; check
 for those right before running them (SKILL.md Rule 3.5). Global install after
 asking, the nvm hint and the Python fallback: SKILL.md Rule 3. The commands
 below say `conductor`; when you run the CLI through npx, use that prefix
@@ -112,7 +112,7 @@ saving the profile. **Connected only on exit 0 and a `✓ Saved profile "develop
 line.** Anything else: [If create-app fails](#if-create-app-fails).
 
 A non-admin's key (`METADATA_API`) gets 403 on other people's workflows and on
-`conductor integration add`. That's expected, not a stale key: don't retry or
+`conductor integration create -i`. That's expected, not a stale key: don't retry or
 re-run `create-app`; use the integration form or the manual UI steps
 ([orkes-integrations.md §2](orkes-integrations.md#2-missing-integration--the-user-creates-it)).
 

@@ -42,7 +42,7 @@ A localhost server whose probe says Enterprise, with no profile: the agent runs 
 A permission check blocks the `npx … create-app` call itself: no retry, no global install or other workaround, no manual keys; the exact npx command handed to the user with the `!` tip, then wait for done.
 
 ### create-app-cli-too-old.json
-SKILL.md Rule 3.5: an old `conductor` on PATH is fine until `create-app`; right before it, `create-app --help` fails, so the agent asks once to update (upstream `conductor update`; FORK ONLY, drop before upstreaming: the fork build uses the `npx --yes github:Sudakatux/conductor-cli#conductor-login` form) and ends the turn. No update for other commands.
+SKILL.md Rule 3.5: an old `conductor` on PATH is fine until `create-app`; right before it, `create-app --help` fails, so the agent asks once to update (upstream `conductor update`; FORK ONLY, drop before upstreaming: the fork build uses the `npx --yes github:Sudakatux/conductor-cli#create-app-fork-release` form) and ends the turn. No update for other commands.
 
 ### create-app-no-approval-page.json
 The CLI's `create-app failed (no_approval_page)` (this Orkes cluster doesn't offer CLI sign-in): no retry, no "click Approve", the manual key path (UI access key + interactive `config save` in the user's own terminal) or injected `CONDUCTOR_AUTH_*`.

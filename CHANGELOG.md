@@ -25,18 +25,18 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
   and the user creates an access key under Access Control → Applications and
   saves it with `conductor config save`. `oss_server` means no key is needed.
   A non-admin's key gets `METADATA_API` + `WORKER`, so 403s on other people's
-  workflows and on `conductor integration add` are expected and not retried.
+  workflows and on `conductor integration create -i` are expected and not retried.
 - **A blocked `create-app`** (a permission or auto-mode check on it or on the
   `npx`/`conductor` call) is handed to the user as the exact command for
   `! <command>`; the skill waits for done and doesn't fall back to manual keys.
 - **The CLI.** Resolution is unchanged (on PATH, else `npx --yes`, a global npm
   install only after asking, else the Python fallback); `npx` now passes
   `--yes`, never `sudo`, and an nvm/asdf hint comes before the fallback. A
-  newer CLI is needed only for `create-app` and `conductor integration add`:
+  newer CLI is needed only for `create-app` and `conductor integration create -i`:
   the agent checks `<command> --help` right before running them and, if it's
   too old, asks and runs `conductor update`.
 - **Missing LLM integrations on Orkes** are created by the user with
-  `conductor integration add` in their own terminal (hidden key prompt), or in
+  `conductor integration create -i` in their own terminal (hidden key prompt), or in
   the UI.
 - The skill description no longer promises local auto-detection; it says it
   works with OSS Conductor and Orkes Conductor.
@@ -61,7 +61,7 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
 
 ### Fork only (drop before release)
 
-- Rule 3 and setup.md run the CLI as `npx --yes github:Sudakatux/conductor-cli#conductor-login`
+- Rule 3 and setup.md run the CLI as `npx --yes github:Sudakatux/conductor-cli#create-app-fork-release`
   (or `npm install -g` of it), and Rule 3.5 updates that way instead of
   `conductor update`, which would pull the upstream release without
   `create-app`. The installers serve `Sudakatux/conductor-skills@no-ensure-cli`.

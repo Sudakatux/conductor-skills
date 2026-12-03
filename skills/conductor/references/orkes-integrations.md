@@ -8,7 +8,7 @@ On **OSS** Conductor an LLM provider is enabled by putting its key in the server
 | Model (integration resource) | An exact provider model id registered under the integration, e.g. `gpt-4o-mini` | `model: "gpt-4o-mini"` |
 | Access | Permission for an application / group / role on the integration | none — missing access surfaces as a 403 / access error at run time |
 
-A `conductor` CLI whose `conductor integration add --help` exits 0 and prints the usage line `integration add [flags]` (SKILL.md Rule 3.5) has `conductor integration add | list | models | add-model`. `integration add` asks for secrets with a **hidden prompt**, so the **user** runs it in their own terminal (§2); never the agent. Everything else here uses the bundled script (`conductor doctor` only checks *local* env vars, nothing on the cluster): `export CONDUCTOR_API="<path-to-this-skill>/scripts/conductor_api.py"`. It authenticates from `CONDUCTOR_SERVER_URL` + `CONDUCTOR_AUTH_KEY` / `CONDUCTOR_AUTH_SECRET`, or from a saved CLI profile with `--profile <name>` (the script reads the profile itself and never prints it — you still never open the YAML). Every `*-env` flag takes an environment variable **name** (`OPENAI_API_KEY`), never `$OPENAI_API_KEY` or the value.
+A `conductor` CLI whose `conductor integration create --help` exits 0 and mentions `--interactive` (SKILL.md Rule 3.5) has `conductor integration create -i` plus `types | type-config | list | get | operations | update | delete | models | add-model`. `integration create -i` asks for secrets with a **hidden prompt**, so the **user** runs it in their own terminal (§2); never the agent. Everything else here uses the bundled script (`conductor doctor` only checks *local* env vars, nothing on the cluster): `export CONDUCTOR_API="<path-to-this-skill>/scripts/conductor_api.py"`. It authenticates from `CONDUCTOR_SERVER_URL` + `CONDUCTOR_AUTH_KEY` / `CONDUCTOR_AUTH_SECRET`, or from a saved CLI profile with `--profile <name>` (the script reads the profile itself and never prints it — you still never open the YAML). Every `*-env` flag takes an environment variable **name** (`OPENAI_API_KEY`), never `$OPENAI_API_KEY` or the value.
 
 ## 1. Check what exists — before writing any LLM task for Orkes
 
@@ -46,8 +46,8 @@ provider key, so the **user** types it.
 2. **Give the user the exact command, then stop and wait.** This message is
    the one thing the user must act on, so it must contain the **complete,
    copy-pasteable command** in its own fenced code block — never "run the
-   integration add command", never "the command above", never placeholders.
-   First check `conductor integration add --help` (SKILL.md Rule 3.5: it must exit 0 and print `integration add [flags]`; otherwise it's too old →
+   integration create -i command", never "the command above", never placeholders.
+   First check `conductor integration create --help` (SKILL.md Rule 3.5: it must exit 0 and mention `--interactive`; otherwise it's too old →
    ask, then update). Fill in every value: the exact `conductor` command you use
    (with the npx prefix if that's how it runs), the session's profile, the type and the exact model id. Send it
    as plain text in your reply (not only inside a tool call, a summary or a
@@ -57,12 +57,12 @@ provider key, so the **user** types it.
    > terminal of your own (not here), run:
    >
    > ```bash
-   > conductor --profile acme integration add --type anthropic --model claude-sonnet-4-6
+   > conductor --profile acme integration create -i --type anthropic --model claude-sonnet-4-6
    > ```
    >
-   > It asks for your Anthropic API key without showing it, checks the key,
-   > creates the integration and adds claude-sonnet-4-6. Reply **done** when
-   > it prints ✓ (or paste its error).
+   > It asks for a connection name (Enter keeps `anthropic`) and your Anthropic
+   > API key without showing it, creates the integration, checks the key and adds
+   > claude-sonnet-4-6. Reply **done** when it prints ✓ (or paste its error).
 
    Notes:
    - Never run it yourself: it needs the user's terminal (it refuses without
@@ -71,8 +71,8 @@ provider key, so the **user** types it.
      defines (Bedrock connection type, region, role ARN; Vertex service-account
      file path; Azure endpoint). Preset known non-secret values in the command
      with `--set field=value` so the user types less; secrets are refused there.
-   - The application owns what it creates. Add `--share-with <their email>`
-     only when you know it and the user wants to see it in the UI.
+   - The application owns what it creates. If the user wants to see it in the
+     UI and isn't an admin, share it back afterwards (§4).
 
 3. **End your turn and wait for the user.** Don't start a background poll and
    carry on, and don't build the workflow meanwhile — it depends on the
@@ -92,7 +92,7 @@ provider key, so the **user** types it.
 
 4. **Fall back to manual steps in the UI** when the user has no terminal on
    the machine that holds the profile (a cloud or web agent, a remote
-   container), prefers the UI, or `integration add` reports **HTTP 403** (the
+   container), prefers the UI, or `integration create -i` reports **HTTP 403** (the
    application lacks the role — e.g. it was approved before the role change:
    if the user is an admin, with their OK, rerun `conductor create-app --yes`
    (same `--server`, `--profile`, `--name`; without `--yes` it fails `profile_exists`) and
@@ -177,7 +177,7 @@ Single model: `python3 "$CONDUCTOR_API" model-save --provider openai-prod --mode
 
 ## 4. Grant access
 
-- The identity that **created** the integration gets full access automatically. With `conductor integration add` (§2) that is the profile's application (`default_app` unless `conductor create-app --name` chose another), so its workflows can use it at once; the user sees it in the UI only if it was shared back (`--share-with`) or they are an admin. When the user creates it in the UI (§2 step 4, manual steps), the user owns it, so it must be **shared** with the application: **Access Control → Applications → default_app → Integration** tab, toggle the models. <!-- share-step -->
+- The identity that **created** the integration gets full access automatically. With `conductor integration create -i` (§2) that is the profile's application (`default_app` unless `conductor create-app --name` chose another), so its workflows can use it at once; the user sees it in the UI only if they are an admin or it is shared back with them: `python3 "$CONDUCTOR_API" --profile <p> grant-access --subject-type user --subject-id <their email> --target-id <name> --access READ,UPDATE,DELETE,EXECUTE` (the application owns it, so it may grant). When the user creates it in the UI (§2 step 4, manual steps), the user owns it, so it must be **shared** with the application: **Access Control → Applications → default_app → Integration** tab, toggle the models. <!-- share-step -->
 - Other groups / roles / users: `python3 "$CONDUCTOR_API" grant-access --subject-type group --subject-id <group> --target-id openai-prod --access READ,EXECUTE` (`--target-type` defaults to `INTEGRATION_PROVIDER`).
 - Don't guess an API subject id for an application; share it in the UI and confirm with `integration-wait` (it only succeeds once the application can see the model).
 - Check: `python3 "$CONDUCTOR_API" access-list --target-id openai-prod`.
@@ -253,8 +253,8 @@ OSS has no prompt registry: prompts are always literal text and `prompt-*` comma
 | *"Prompt … is not associated with integration … and model …"* | Literal text in `instructions` / `promptName` / image `prompt` without `allowRawPrompts`, or the template isn't associated with that `integration:model` | Use a template name and `prompt-save … --model <integration>:<model>`, or set `allowRawPrompts: true` (§6) |
 | Registration fails: *"taskReferenceName: x … is not defined"* for prompt text | `${x}` template placeholder written inline in the workflow | Move the text into a saved template, or use a real expression (§6) |
 | `integration-list` returns 403 / `integration-wait` exits 4 | This application can't list integrations | Stop: ask an admin to create and share the integration (§2 step 5) |
-| `conductor integration add`: HTTP 403 | The profile's application lacks `METADATA_MANAGER` (approved before the role change, or the server doesn't allow it) | If the user is an admin, with their OK re-run `conductor create-app --yes --server <url> --profile <p> --name <app>` → **Approve**; a non-admin's key (`METADATA_API`) gets 403 by design, so don't retry: the manual UI steps (§2 step 4) |
-| `integration-save` returns 403 | This identity can't create integrations | §2: `conductor integration add` in the user's terminal, or the manual UI steps |
+| `conductor integration create -i`: HTTP 403 | The profile's application lacks `METADATA_MANAGER` (approved before the role change, or the server doesn't allow it) | If the user is an admin, with their OK re-run `conductor create-app --yes --server <url> --profile <p> --name <app>` → **Approve**; a non-admin's key (`METADATA_API`) gets 403 by design, so don't retry: the manual UI steps (§2 step 4) |
+| `integration-save` returns 403 | This identity can't create integrations | §2: `conductor integration create -i` in the user's terminal, or the manual UI steps |
 | `integration-save`: "already exists" | Name taken | Use it (add models with `model-save`), or, with admin/CI credentials, `--overwrite` with all secrets re-supplied |
 | A `*-env` flag says the variable isn't set | Shell expanded `$VAR` into a value, or the variable isn't exported | Pass the bare name; ask the user to export it |
 
