@@ -11,7 +11,8 @@ VERSION="1.8.0"
 # Per-file fetches and the upgrade-check both read from `main`. Releases are
 # rolled by bumping VERSION on main, not by tagging — the install scripts ride
 # along with whatever main is serving.
-REPO_BASE="https://raw.githubusercontent.com/conductor-oss/conductor-skills/main"
+# FORK ONLY: serve files from the fork branch (drop before upstreaming).
+REPO_BASE="https://raw.githubusercontent.com/Sudakatux/conductor-skills/create-app-minimal"
 
 # When set, skip the network fetch and copy from this directory instead.
 # The npm package sets this so the bundled files are used.
@@ -616,7 +617,8 @@ except json.JSONDecodeError as e:
 
 mkts = s.setdefault('extraKnownMarketplaces', {})
 mkts['conductor-skills'] = {
-    'source': {'source': 'github', 'repo': 'conductor-oss/conductor-skills'}
+    # FORK ONLY: the fork branch (drop before upstreaming).
+    'source': {'source': 'github', 'repo': 'Sudakatux/conductor-skills', 'ref': 'create-app-minimal'}
 }
 enabled = s.setdefault('enabledPlugins', {})
 enabled['conductor@conductor-skills'] = True
