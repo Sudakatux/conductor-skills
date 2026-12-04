@@ -153,16 +153,20 @@ A permission prompt the user declines, or an auto-mode safety check, can stop
 you from running `create-app` (it creates an access key on the cluster), or the
 `npx …` / `conductor` call that runs it. Don't
 retry it, rephrase it, switch to another way of connecting, or carry on with
-the task. Reply with the exact command, filled in, for the user to run (with the npx
-prefix if that's how you ran it):
+the task, and don't suggest changing permission settings. Reply with the exact
+command, filled in (with the npx prefix if that's how you ran it), on its own:
+nothing else for the user to run in the same reply. In Claude Code, write it with
+the `!` prefix so they paste it into this session, where it runs and you see the
+result:
 
-```bash
-conductor create-app --server https://developer.orkescloud.com --profile developer --name default_app
+```
+! conductor create-app --server https://developer.orkescloud.com --profile developer --name default_app
 ```
 
-In Claude Code they can type `! <command>` so it runs in the session; they can
-pick another application name with `--name`. Ask them
-to reply **done**, or to paste the `Error: create-app failed (…)` line. End the
+Outside Claude Code (no `!`), give it without the prefix to run in their own
+terminal. Say that the browser opens, to sign in and click **Approve**, and that
+they can pick another application name with `--name`. Ask them to reply
+**done**, or to paste the `Error: create-app failed (…)` line. End the
 turn. Don't switch to the manual key path because of the block. On **done**, go to step 6 (`whoami`). On an error line, use the table above.
 
 ### Manual key path
