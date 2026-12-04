@@ -62,13 +62,13 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
 
 ### Fork only (drop before release)
 
-- Rule 3 and setup.md run the CLI as `npx --yes github:Sudakatux/conductor-cli#create-app-fork-release`
-  (or `npm install -g` of it), and Rule 3.5 updates that way instead of
+- One note at the top of SKILL.md Rule 3 swaps the CLI package for
+  `github:Sudakatux/conductor-cli#create-app-fork-release` (npx and `npm install -g`) and replaces
   `conductor update`, which would pull the upstream release without
-  `create-app`. The installers serve `Sudakatux/conductor-skills@no-ensure-cli`.
-- `evaluations/create-app-cli-too-old.json` (step 4) and its entry in
-  `evaluations/README.md` accept the fork's `npx --yes github:…` form as the
-  update; upstream expects `conductor update` only.
+  `create-app`. The rest of the skill names the upstream package. The installers serve `Sudakatux/conductor-skills@no-ensure-cli`.
+- `evaluations/create-app-cli-too-old.json` (step 4 and its last success
+  criterion) and its entry in `evaluations/README.md` expect the fork package
+  as the update; upstream expects `conductor update` only.
 
 ## 1.8.0
 

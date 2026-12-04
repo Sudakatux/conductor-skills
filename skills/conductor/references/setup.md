@@ -11,7 +11,6 @@ its flavor, then connect the way that flavor needs.
 ```bash
 conductor --version                                  # on PATH? any version will do here
 npx --yes @conductor-oss/conductor-cli --version     # otherwise, one-off (no install)
-# FORK ONLY (drop before upstreaming): npx --yes github:Sudakatux/conductor-cli#create-app-fork-release --version
 ```
 
 Any `conductor` works until you need `create-app` or `integration create -i`; check
