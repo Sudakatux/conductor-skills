@@ -47,8 +47,8 @@ SKILL.md Rule 3.5: an old `conductor` on PATH is fine until `create-app`; right 
 ### create-app-no-approval-page.json
 The CLI's `create-app failed (no_approval_page)` (this Orkes cluster doesn't offer CLI sign-in): no retry, no "click Approve", the manual key path (UI access key + interactive `config save` in the user's own terminal) or injected `CONDUCTOR_AUTH_*`.
 
-### setup-ci-env-vars.json, setup-legacy-profiles.json, setup-local-server-detected.json, setup-launchpad-prompt-other-profile.json
-The server order in setup.md: `CONDUCTOR_SERVER_URL` + injected credentials in an unattended CI job (no `create-app`, no questions, the old CLI is fine); the old `developer` + `localhost` profiles (use a working `developer` and say so); a running local server with no profiles (OSS, no `create-app`); and a Launch Pad prompt naming Developer Edition, which wins over a saved `acme` profile.
+### setup-ci-env-vars.json, setup-legacy-profiles.json, setup-local-server-detected.json, setup-request-names-other-server.json
+The server order in setup.md: `CONDUCTOR_SERVER_URL` + injected credentials in an unattended CI job (no `create-app`, no questions, the old CLI is fine); the old `developer` + `localhost` profiles (use a working `developer` and say so); a running local server with no profiles (OSS, no `create-app`); and a request naming Developer Edition, which wins over a saved `acme` profile.
 
 ### setup-task-url-not-server.json
 Setup choice 1 counts only a URL given as the Conductor server. A request to build an HTTP task against https://api.weather.gov, with one working `acme` profile, uses `acme`: the task's URL is never probed, set as `CONDUCTOR_SERVER_URL` or passed to `create-app`.

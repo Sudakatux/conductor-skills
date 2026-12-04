@@ -136,7 +136,8 @@ Bedrock ids must also be enabled in the user's AWS account/region.
 `integration-save` works only for an identity allowed to create integrations
 (an admin, or an application an admin gave `METADATA_MANAGER`), and only with
 the key already in that process's environment (a CI secret store). It is never
-the fix for an interactive Launch Pad / `conductor create-app` user — that's §2.
+the fix when a user is present: they type the key into
+`conductor integration create -i` themselves (§2).
 
 ```bash
 python3 "$CONDUCTOR_API" integration-save --name openai-prod --type openai \

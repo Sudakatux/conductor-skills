@@ -55,7 +55,7 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
   chars, down from 338k). `validate_plugin.py` checks topics and budgets the
   largest per-eval context.
 - Evals for CI with injected credentials, existing `developer` + `localhost`
-  profiles, a running local server, a Launch Pad prompt naming Developer
+  profiles, a running local server, a request naming Developer
   Edition, `create-app failed (no_approval_page)`, a localhost Orkes server
   with no profile, a blocked `npx … create-app` call, and a CLI too old for
   `create-app`.

@@ -1,5 +1,5 @@
 {
-  "name": "Launch Pad prompt needs an LLM integration that doesn't exist yet — the user creates it with the CLI",
+  "name": "A task needs an LLM integration that doesn't exist yet — the user creates it with the CLI",
   "skills": [
     "conductor"
   ],
