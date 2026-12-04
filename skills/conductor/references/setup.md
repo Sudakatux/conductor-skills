@@ -114,7 +114,7 @@ line.** Anything else: [If create-app fails](#if-create-app-fails).
 
 A key with `METADATA_API` gets 403 on other people's workflows and on
 `conductor integration create -i`. That comes from the server's configuration, not a stale key: don't retry or
-re-run `create-app`; use the integration form or the manual UI steps
+re-run `create-app`; use the manual UI steps
 ([orkes-integrations.md §2](orkes-integrations.md#2-missing-integration--the-user-creates-it)).
 
 ### 6. Verify, then do the task
