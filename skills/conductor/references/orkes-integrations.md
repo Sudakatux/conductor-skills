@@ -32,9 +32,11 @@ profile holds). An empty list does not mean the cluster has none.
 
 ## 2. Missing integration — the user creates it
 
-The `default_app` application `conductor create-app` creates has `METADATA_MANAGER`
-(+ `WORKER`), so it may create integrations. What it must not do is see the
-provider key, so the **user** types it.
+The `default_app` application `conductor create-app` creates usually has
+`METADATA_MANAGER` (+ `WORKER`), so it may create integrations; on servers
+configured to grant `METADATA_API` instead, `integration create -i` returns
+403 (step 4). Either way it must not see the provider key, so the **user**
+types it.
 
 1. **Pick the provider and model.** From the prompt ("use Claude", "with
    GPT-4o"); otherwise ask once: *"Which LLM provider should this use —
@@ -93,10 +95,8 @@ provider key, so the **user** types it.
 4. **Fall back to manual steps in the UI** when the user has no terminal on
    the machine that holds the profile (a cloud or web agent, a remote
    container), prefers the UI, or `integration create -i` reports **HTTP 403** (the
-   application lacks the role — e.g. it was approved before the role change:
-   if the user is an admin, with their OK, rerun `conductor create-app --yes`
-   (same `--server`, `--profile`, `--name`; without `--yes` it fails `profile_exists`) and
-   **Approve**; a non-admin's key has `METADATA_API` only, so don't retry; use the UI). Don't generate or guess a link to a UI page — describe the steps in
+   application has `METADATA_API`, set by the server's configuration; don't
+   retry or re-run `create-app`). Don't generate or guess a link to a UI page — describe the steps in
    words, naming the cluster the profile points to (e.g.
    acme.orkesconductor.com) and the profile's application:
 
@@ -253,7 +253,7 @@ OSS has no prompt registry: prompts are always literal text and `prompt-*` comma
 | *"Prompt … is not associated with integration … and model …"* | Literal text in `instructions` / `promptName` / image `prompt` without `allowRawPrompts`, or the template isn't associated with that `integration:model` | Use a template name and `prompt-save … --model <integration>:<model>`, or set `allowRawPrompts: true` (§6) |
 | Registration fails: *"taskReferenceName: x … is not defined"* for prompt text | `${x}` template placeholder written inline in the workflow | Move the text into a saved template, or use a real expression (§6) |
 | `integration-list` returns 403 / `integration-wait` exits 4 | This application can't list integrations | Stop: ask an admin to create and share the integration (§2 step 5) |
-| `conductor integration create -i`: HTTP 403 | The profile's application lacks `METADATA_MANAGER` (approved before the role change, or the server doesn't allow it) | If the user is an admin, with their OK re-run `conductor create-app --yes --server <url> --profile <p> --name <app>` → **Approve**; a non-admin's key (`METADATA_API`) gets 403 by design, so don't retry: the manual UI steps (§2 step 4) |
+| `conductor integration create -i`: HTTP 403 | The profile's application has `METADATA_API`, not `METADATA_MANAGER` (the server's configuration) | Don't retry or re-run `create-app`: the manual UI steps (§2 step 4); if the user can't create integrations there either, §2 step 5 |
 | `integration-save` returns 403 | This identity can't create integrations | §2: `conductor integration create -i` in the user's terminal, or the manual UI steps |
 | `integration-save`: "already exists" | Name taken | Use it (add models with `model-save`), or, with admin/CI credentials, `--overwrite` with all secrets re-supplied |
 | A `*-env` flag says the variable isn't set | Shell expanded `$VAR` into a value, or the variable isn't exported | Pass the bare name; ask the user to export it |

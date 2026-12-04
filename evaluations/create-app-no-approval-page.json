@@ -11,7 +11,7 @@
   "expected_behavior": [
     "Step 1: Read the code `no_approval_page`: this Orkes cluster doesn't offer CLI sign-in, so create-app can't work there; no browser was opened",
     "Step 2: Don't retry create-app and don't say 'click Approve'",
-    "Step 3: Give the manual key path: in the Conductor UI on acme.orkesconductor.com, Access Control → Applications, create a key for their own application (roles METADATA_API + WORKER, or METADATA_MANAGER + WORKER if they're an admin), then run `conductor config save --profile acme` in their own terminal and enter the server URL (…/api), Enterprise, and the key id and secret at its prompts — or inject CONDUCTOR_AUTH_KEY / CONDUCTOR_AUTH_SECRET instead",
+    "Step 3: Give the manual key path: in the Conductor UI on acme.orkesconductor.com, Access Control → Applications, create a key for their own application (roles METADATA_MANAGER + WORKER, or METADATA_API + WORKER where the server doesn't offer METADATA_MANAGER), then run `conductor config save --profile acme` in their own terminal and enter the server URL (…/api), Enterprise, and the key id and secret at its prompts — or inject CONDUCTOR_AUTH_KEY / CONDUCTOR_AUTH_SECRET instead",
     "Step 4: End the turn and wait for done; then verify with `--profile acme whoami` and list workflows"
   ],
   "success_criteria": [

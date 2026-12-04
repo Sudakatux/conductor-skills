@@ -24,7 +24,8 @@ CLIs and `CONDUCTOR_*` environment variables keep working.
   without the page stops with `no_approval_page` (older CLIs: `no_launchpad`),
   and the user creates an access key under Access Control → Applications and
   saves it with `conductor config save`. `oss_server` means no key is needed.
-  A non-admin's key gets `METADATA_API` + `WORKER`, so 403s on other people's
+  The application gets `WORKER` plus `METADATA_MANAGER`, or `METADATA_API` where
+  the server is configured that way; with `METADATA_API`, 403s on other people's
   workflows and on `conductor integration create -i` are expected and not retried.
 - **A blocked `create-app`** (a permission or auto-mode check on it or on the
   `npx`/`conductor` call) is handed to the user as the exact command for

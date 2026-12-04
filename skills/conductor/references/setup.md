@@ -106,13 +106,14 @@ instruction: *"Open <url> in a browser on this computer, sign in and click
 **Approve**."*
 
 The approval page reuses the signed-in user's own application of that name or
-creates it, adds roles (`METADATA_MANAGER` + `WORKER` for an admin, otherwise
-`METADATA_API` + `WORKER`) and hands a new key to the CLI, which checks it at `/token` before
+creates it, adds `WORKER` plus a metadata role set by the server's
+configuration (usually `METADATA_MANAGER`, on some servers `METADATA_API`) and
+hands a new key to the CLI, which checks it at `/token` before
 saving the profile. **Connected only on exit 0 and a `✓ Saved profile "developer"`
 line.** Anything else: [If create-app fails](#if-create-app-fails).
 
-A non-admin's key (`METADATA_API`) gets 403 on other people's workflows and on
-`conductor integration create -i`. That's expected, not a stale key: don't retry or
+A key with `METADATA_API` gets 403 on other people's workflows and on
+`conductor integration create -i`. That comes from the server's configuration, not a stale key: don't retry or
 re-run `create-app`; use the integration form or the manual UI steps
 ([orkes-integrations.md §2](orkes-integrations.md#2-missing-integration--the-user-creates-it)).
 
@@ -171,8 +172,8 @@ For an Orkes cluster without the approval page (`no_approval_page`, or
 `no_launchpad` from an older CLI), or when the browser runs on another machine
 (SSH, a container, a cloud agent: `timeout`). The user creates a key in the
 Conductor UI under **Access Control → Applications** (their own application,
-roles `METADATA_API` + `WORKER`, or `METADATA_MANAGER` + `WORKER` if they're an
-admin), then runs, **in their own terminal**:
+roles `METADATA_MANAGER` + `WORKER`, or `METADATA_API` + `WORKER` where the
+server doesn't offer `METADATA_MANAGER`), then runs, **in their own terminal**:
 
 ```bash
 conductor config save --profile acme
